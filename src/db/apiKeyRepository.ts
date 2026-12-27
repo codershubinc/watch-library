@@ -5,7 +5,12 @@ import { ApiKeyItem, GeneratedApiKey, ApiKeyScope } from '../models';
 
 declare global {
   var _localApiKeys: ApiKeyItem[] | undefined;
+  var _validApiKeyCache: Map<string, number> | undefined;
 }
+
+const KEY_CACHE_TTL_MS = 5 * 60 * 1000;
+const validApiKeyCache: Map<string, number> =
+  global._validApiKeyCache || (global._validApiKeyCache = new Map<string, number>());
 
 export let localApiKeys: ApiKeyItem[] = global._localApiKeys || (global._localApiKeys = []);
 
@@ -88,10 +93,16 @@ export const apiKeyRepository = {
         query = { $or: [{ _id: new ObjectId(id) }, { id }] };
       }
       const res = await db.collection('api_keys').deleteOne(query);
+      if (res.deletedCount > 0) {
+        validApiKeyCache.clear();
+      }
       return res.deletedCount > 0;
     } else {
       const initial = localApiKeys.length;
       setLocalApiKeys(localApiKeys.filter((k) => k.id !== id));
+      if (localApiKeys.length < initial) {
+        validApiKeyCache.clear();
+      }
       return localApiKeys.length < initial;
     }
   },
@@ -106,12 +117,19 @@ export const apiKeyRepository = {
     }
 
     const providedHash = crypto.createHash('sha256').update(rawKey).digest('hex');
-    const now = new Date().toISOString();
+    const nowMs = Date.now();
+    const cachedUntil = validApiKeyCache.get(providedHash);
+    if (cachedUntil && cachedUntil > nowMs) {
+      return true;
+    }
+
+    const now = new Date(nowMs).toISOString();
 
     if (mongoDbConnected && mongoClient) {
       const db = mongoClient.db();
-      const found = await db.collection('api_keys').findOne({ keyHash: providedHash });
+      const found = await db.collection('api_keys').findOne({ keyHash: providedHash }, { projection: { _id: 1 } });
       if (found) {
+        validApiKeyCache.set(providedHash, nowMs + KEY_CACHE_TTL_MS);
         // Update lastUsedAt asynchronously in the background
         db.collection('api_keys')
           .updateOne({ _id: found._id }, { $set: { lastUsedAt: now } })

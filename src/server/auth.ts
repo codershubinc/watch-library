@@ -265,14 +265,15 @@ export async function isAuthorizedAdmin(req: Request): Promise<boolean> {
 
   if (!token) return false;
 
-  // 1. Check active session tokens
-  if (await isTokenValid(token)) {
-    return true;
+  // 1. API keys (wl_live_...) bypass session lookup directly
+  if (token.startsWith('wl_live_')) {
+    await initMongo();
+    return await apiKeyRepository.validateKey(token);
   }
 
-  // 2. Check API keys passed as Bearer tokens
-  if (token.startsWith('wl_live_')) {
-    return await apiKeyRepository.validateKey(token);
+  // 2. Check active session tokens
+  if (await isTokenValid(token)) {
+    return true;
   }
 
   return false;
@@ -335,6 +336,8 @@ export async function guardReadOnly(req: Request): Promise<ReadOnlyGuardResult> 
 
   const rateHeaders: Record<string, string> = {
     ...corsHeaders(),
+    'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=300',
+    Vary: 'Authorization, x-api-key',
     'X-RateLimit-Limit': `${GET_RATE_LIMIT}`,
     'X-RateLimit-Remaining': `${result.remaining}`,
     'X-RateLimit-Reset': `${result.resetSeconds}`,

@@ -9,18 +9,20 @@ export const mediaRepository = {
   async findItems(skip = 0, limit = 25): Promise<{ items: MediaItem[]; total: number }> {
     if (mongoDbConnected && mongoClient) {
       const db = mongoClient.db();
-      const docs = await db
-        .collection('media_items')
-        .find({})
-        .sort({ updatedAt: -1 })
-        .skip(skip)
-        .limit(limit)
-        .toArray();
+      const collection = db.collection('media_items');
+      const [docs, total] = await Promise.all([
+        collection
+          .find({})
+          .sort({ updatedAt: -1 })
+          .skip(skip)
+          .limit(limit)
+          .toArray(),
+        collection.countDocuments({}),
+      ]);
       const items: MediaItem[] = docs.map((doc: any) => ({
         ...doc,
         id: doc._id ? doc._id.toString() : doc.id,
       }));
-      const total = await db.collection('media_items').countDocuments({});
       return { items, total };
     } else {
       const sliced = localStore.slice(skip, skip + limit);
@@ -32,18 +34,20 @@ export const mediaRepository = {
   async findMovies(skip = 0, limit = 25): Promise<{ movies: MovieItem[]; total: number }> {
     if (mongoDbConnected && mongoClient) {
       const db = mongoClient.db();
-      const docs = await db
-        .collection('media_items')
-        .find({ type: 'movie' })
-        .sort({ updatedAt: -1 })
-        .skip(skip)
-        .limit(limit)
-        .toArray();
+      const collection = db.collection('media_items');
+      const [docs, total] = await Promise.all([
+        collection
+          .find({ type: 'movie' })
+          .sort({ updatedAt: -1 })
+          .skip(skip)
+          .limit(limit)
+          .toArray(),
+        collection.countDocuments({ type: 'movie' }),
+      ]);
       const movies: MovieItem[] = docs.map((doc: any) => ({
         ...doc,
         id: doc._id ? doc._id.toString() : doc.id,
       }));
-      const total = await db.collection('media_items').countDocuments({ type: 'movie' });
       return { movies, total };
     } else {
       const filtered = localStore.filter((i) => i.type === 'movie') as MovieItem[];
@@ -55,18 +59,20 @@ export const mediaRepository = {
   async findSeries(skip = 0, limit = 25): Promise<{ series: SeriesItem[]; total: number }> {
     if (mongoDbConnected && mongoClient) {
       const db = mongoClient.db();
-      const docs = await db
-        .collection('media_items')
-        .find({ type: 'series' })
-        .sort({ updatedAt: -1 })
-        .skip(skip)
-        .limit(limit)
-        .toArray();
+      const collection = db.collection('media_items');
+      const [docs, total] = await Promise.all([
+        collection
+          .find({ type: 'series' })
+          .sort({ updatedAt: -1 })
+          .skip(skip)
+          .limit(limit)
+          .toArray(),
+        collection.countDocuments({ type: 'series' }),
+      ]);
       const series: SeriesItem[] = docs.map((doc: any) => ({
         ...doc,
         id: doc._id ? doc._id.toString() : doc.id,
       }));
-      const total = await db.collection('media_items').countDocuments({ type: 'series' });
       return { series, total };
     } else {
       const filtered = localStore.filter((i) => i.type === 'series') as SeriesItem[];
@@ -310,12 +316,85 @@ export const mediaRepository = {
   },
 
   async getStats(): Promise<LibraryStats> {
-    const allItems: MediaItem[] = mongoDbConnected && mongoClient
-      ? (await mongoClient.db().collection('media_items').find({}).toArray()).map((d: any) => ({
-          ...d,
-          id: d._id ? d._id.toString() : d.id,
-        }))
-      : localStore;
+    if (mongoDbConnected && mongoClient) {
+      const db = mongoClient.db();
+      const [facetResult] = await db
+        .collection('media_items')
+        .aggregate([
+          {
+            $facet: {
+              summary: [
+                {
+                  $group: {
+                    _id: null,
+                    totalCount: { $sum: 1 },
+                    moviesCount: { $sum: { $cond: [{ $eq: ['$type', 'movie'] }, 1, 0] } },
+                    seriesCount: { $sum: { $cond: [{ $eq: ['$type', 'series'] }, 1, 0] } },
+                    watching: { $sum: { $cond: [{ $eq: ['$status', 'watching'] }, 1, 0] } },
+                    completed: { $sum: { $cond: [{ $eq: ['$status', 'completed'] }, 1, 0] } },
+                    plan_to_watch: { $sum: { $cond: [{ $eq: ['$status', 'plan_to_watch'] }, 1, 0] } },
+                    on_hold: { $sum: { $cond: [{ $eq: ['$status', 'on_hold'] }, 1, 0] } },
+                    dropped: { $sum: { $cond: [{ $eq: ['$status', 'dropped'] }, 1, 0] } },
+                    ratingSum: { $sum: { $cond: [{ $isNumber: '$rating' }, '$rating', 0] } },
+                    ratingCount: { $sum: { $cond: [{ $isNumber: '$rating' }, 1, 0] } },
+                    totalMovieDurationMinutes: {
+                      $sum: {
+                        $cond: [
+                          { $and: [{ $eq: ['$type', 'movie'] }, { $isNumber: '$durationMinutes' }] },
+                          '$durationMinutes',
+                          0,
+                        ],
+                      },
+                    },
+                    totalEpisodesWatched: {
+                      $sum: {
+                        $cond: [
+                          { $and: [{ $eq: ['$type', 'series'] }, { $isNumber: '$progress.episode' }] },
+                          '$progress.episode',
+                          0,
+                        ],
+                      },
+                    },
+                  },
+                },
+              ],
+              topGenres: [
+                { $unwind: { path: '$genres', preserveNullAndEmptyArrays: false } },
+                { $project: { genre: { $trim: { input: { $toString: '$genres' } } } } },
+                { $match: { genre: { $ne: '' } } },
+                { $group: { _id: '$genre', count: { $sum: 1 } } },
+                { $sort: { count: -1 } },
+                { $limit: 10 },
+                { $project: { _id: 0, genre: '$_id', count: 1 } },
+              ],
+            },
+          },
+        ])
+        .toArray();
+
+      const s = facetResult?.summary?.[0];
+      const averageRating =
+        s && s.ratingCount > 0 ? Number((s.ratingSum / s.ratingCount).toFixed(2)) : null;
+
+      return {
+        totalCount: s?.totalCount ?? 0,
+        moviesCount: s?.moviesCount ?? 0,
+        seriesCount: s?.seriesCount ?? 0,
+        statusBreakdown: {
+          watching: s?.watching ?? 0,
+          completed: s?.completed ?? 0,
+          plan_to_watch: s?.plan_to_watch ?? 0,
+          on_hold: s?.on_hold ?? 0,
+          dropped: s?.dropped ?? 0,
+        },
+        topGenres: Array.isArray(facetResult?.topGenres) ? facetResult.topGenres : [],
+        averageRating,
+        totalMovieDurationMinutes: s?.totalMovieDurationMinutes ?? 0,
+        totalEpisodesWatched: s?.totalEpisodesWatched ?? 0,
+      };
+    }
+
+    const allItems: MediaItem[] = localStore;
 
     let moviesCount = 0;
     let seriesCount = 0;
