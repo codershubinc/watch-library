@@ -152,6 +152,7 @@ async function handleMediaDetected(tabId, rawDetection, force) {
     imdbId: String(rawDetection.imdbId || "").trim(),
     tmdbId: String(rawDetection.tmdbId || "").trim(),
     posterUrl: String(rawDetection.posterUrl || "").trim(),
+    backdropUrl: String(rawDetection.backdropUrl || "").trim(),
     status: rawDetection.type === "series" ? "watching" : "completed",
     rating: "",
     pageUrl: tab.url || rawDetection.pageUrl || "",
@@ -186,6 +187,7 @@ async function handleMediaDetected(tabId, rawDetection, force) {
         tmdbId: enriched.tmdbId || m.tmdbId || "",
         releaseYear: enriched.releaseYear || m.releaseYear || null,
         posterUrl: enriched.posterUrl || m.posterUrl || "",
+        backdropUrl: enriched.backdropUrl || "",
         // Keep explicit series episode info detected from the page when present
         type: (enriched.season && enriched.episode) ? "series" : (m.type || enriched.type),
         status: ((enriched.season && enriched.episode) || m.type === "series") ? "watching" : "completed",
@@ -234,8 +236,9 @@ ext.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
     pendingByTab.delete(tabId);
     setTabBadge(tabId, "");
   }
-  if (changeInfo.status === "complete" && tab?.url) {
-    injectWatchersIfEnabled(tabId, tab.url);
+  const url = changeInfo.url || tab?.url;
+  if ((changeInfo.status === "complete" || changeInfo.url) && url) {
+    injectWatchersIfEnabled(tabId, url);
   }
 });
 

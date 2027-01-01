@@ -356,6 +356,7 @@ $("btn-confirm").addEventListener("click", async () => {
     tmdbId: state.pending?.tmdbId || undefined,
     releaseYear: $("p-year").value ? Number($("p-year").value) : undefined,
     posterUrl: state.pending?.posterUrl || undefined,
+    backdropUrl: state.pending?.backdropUrl || undefined,
     status: $("p-status").value,
     season: type === "series" ? Number($("p-season").value || 1) : undefined,
     episode: type === "series" ? Number($("p-episode").value || 1) : undefined,

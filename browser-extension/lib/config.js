@@ -85,12 +85,12 @@ function cleanMediaTitle(rawTitle) {
   // Replace separators commonly found in page titles
   title = title.replace(/\s*[|•·—–]\s*/g, " - ");
 
-  // Strip site branding and streaming noise
+  // Strip site branding and streaming/cam quality noise
   title = title
     .replace(/\bhdplay4u(?:\.[a-z0-9-]+)?\b/gi, "")
     .replace(/\b(?:watch\s+online|online\s+free|free\s+streaming|stream\s+online|watch\s+free)\b/gi, "")
-    .replace(/\b(?:full\s+movie|hd\s+movie|download\s+free|free\s+download|full\s+hd|web-?dl|webrip|bluray|brrip|hdrip|dvdrip|hdts|camrip|predvd)\b/gi, "")
-    .replace(/\b(?:480p|720p|1080p|2160p|4k|uhd|hdr|x264|x265|hevc|10bit|aac|ddp?5\.1|dual\s+audio|hindi\s+dubbed|english\s+subtitles?|eng\s+sub|esub|msub|hindi|english|tamil|telugu)\b/gi, "")
+    .replace(/\b(?:full\s+movie|hd\s+movie|download\s+free|free\s+download|full\s+hd|web-?dl|webrip|bluray|brrip|hdrip|dvdrip|dvdscr|screener|hdts|hdcam|hdtc|camrip|predvd|remux|hdr10\+?)\b/gi, "")
+    .replace(/\b(?:480p|720p|1080p|2160p|4k|uhd|hdr|x264|x265|hevc|10bit|aac|ddp?5\.1|dual\s+audio|multi\s+audio|hindi\s+dubbed|english\s+subtitles?|eng\s+sub|esub|msub|hindi|english|tamil|telugu|malayalam|kannada|punjabi|bengali)\b/gi, "")
     .replace(/^watch\s+/i, "");
 
   // Extract Season / Episode markers
@@ -135,9 +135,9 @@ function cleanMediaTitle(rawTitle) {
   // Trim trailing descriptor chunks separated by " - "
   title = title
     .replace(/\(\s*\)|\[\s*\]/g, " ")
-    .replace(/\s*-\s*$/g, "")
-    .replace(/^\s*-\s*/g, "")
+    .replace(/(?:\s*-\s*){2,}/g, " - ")
     .replace(/\s{2,}/g, " ")
+    .replace(/^[\s\-:,]+|[\s\-:,]+$/g, "")
     .trim();
 
   if (title.includes(" - ")) {
@@ -146,6 +146,8 @@ function cleanMediaTitle(rawTitle) {
       title = firstChunk;
     }
   }
+
+  title = title.replace(/^[\s\-:,]+|[\s\-:,]+$/g, "").trim();
 
   return { title, year, type, season, episode };
 }

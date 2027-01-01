@@ -168,6 +168,7 @@ async function sendScrobbleToArchives(payload, settings) {
     tmdbId: payload.tmdbId ? String(payload.tmdbId).trim() : undefined,
     releaseYear: payload.releaseYear ? Number(payload.releaseYear) : undefined,
     posterUrl: payload.posterUrl ? String(payload.posterUrl).trim() : undefined,
+    backdropUrl: payload.backdropUrl ? String(payload.backdropUrl).trim() : undefined,
     status: payload.status || (payload.type === "series" ? "watching" : "completed"),
   };
 

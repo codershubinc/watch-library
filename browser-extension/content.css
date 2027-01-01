@@ -2,8 +2,16 @@
 #archives-scrobbler-root {
   all: initial;
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
   z-index: 2147483647;
   pointer-events: none;
+}
+
+@media (max-width: 520px), (hover: none) and (pointer: coarse) {
+  #archives-scrobbler-root {
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
 }
