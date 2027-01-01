@@ -3,12 +3,13 @@ import path from 'path';
 import DocViewer, { DocItem } from './DocViewer';
 
 export const metadata = {
-  title: 'API Documentation | Watch Library',
-  description: 'Interactive REST API documentation and cURL examples for Watch Library',
+  title: 'API Documentation | Archives',
+  description: 'Interactive REST API documentation and architecture guide for Archives',
 };
 
 const DOC_CONFIG: { slug: string; title: string; filename: string }[] = [
   { slug: 'overview', title: 'Overview & Index', filename: 'README.md' },
+  { slug: 'architecture', title: 'Architecture & Modules', filename: 'ARCHITECTURE.md' },
   { slug: 'curl-cheatsheet', title: 'cURL Cheatsheet', filename: 'CURL_CHEATSHEET.md' },
   { slug: 'authentication', title: 'Auth & API Keys', filename: 'AUTHENTICATION_AND_KEYS.md' },
   { slug: 'movies', title: 'Movies API', filename: 'MOVIES_API.md' },

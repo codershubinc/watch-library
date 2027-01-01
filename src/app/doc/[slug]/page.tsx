@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 export async function generateStaticParams() {
   return [
     { slug: 'overview' },
+    { slug: 'architecture' },
     { slug: 'curl-cheatsheet' },
     { slug: 'authentication' },
     { slug: 'movies' },
@@ -18,6 +19,7 @@ export async function generateStaticParams() {
 
 const DOC_CONFIG: { slug: string; title: string; filename: string }[] = [
   { slug: 'overview', title: 'Overview & Index', filename: 'README.md' },
+  { slug: 'architecture', title: 'Architecture & Modules', filename: 'ARCHITECTURE.md' },
   { slug: 'curl-cheatsheet', title: 'cURL Cheatsheet', filename: 'CURL_CHEATSHEET.md' },
   { slug: 'authentication', title: 'Auth & API Keys', filename: 'AUTHENTICATION_AND_KEYS.md' },
   { slug: 'movies', title: 'Movies API', filename: 'MOVIES_API.md' },

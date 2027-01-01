@@ -1,27 +1,35 @@
-# Watch Library API Documentation
+# Archives API Documentation
 
-This directory contains complete documentation and `curl` examples for every API endpoint available in the **Watch Library** backend.
+This directory contains documentation and `curl` examples for the **Archives** platform backend.
 
 ---
 
 ## Documentation Index
 
-- [**CURL Quick Cheatsheet**](./CURL_CHEATSHEET.md) - One-liner `curl` commands for all endpoints.
-- [**Authentication & API Keys**](./AUTHENTICATION_AND_KEYS.md) - Managing API Keys, rate limits, and using Bearer tokens across external projects.
+- [**Architecture & Integration Guide**](./ARCHITECTURE.md) - Modular layout, MongoDB collections, and how to integrate Games & Music.
+- [**CURL Quick Cheatsheet**](./CURL_CHEATSHEET.md) - One-liner `curl` commands for Watch endpoints.
+- [**Authentication & API Keys**](./AUTHENTICATION_AND_KEYS.md) - Managing API keys, rate limits, and Bearer tokens across projects.
 - [**Movies API**](./MOVIES_API.md) - Full CRUD examples for movie records.
 - [**Series API**](./SERIES_API.md) - Full CRUD and progress tracking examples for TV series.
-- [**Last Seen & IMDb Lookup API**](./LAST_SEEN_AND_IMDB_API.md) - Fast lookups for most recently updated titles and IMDb ID searches.
-- [**Unified Library & Utilities API**](./LIBRARY_AND_UTILITIES_API.md) - Unified catalog queries, OMDB proxy, image caching, and DB status.
-- [**Advanced Endpoints**](./ADVANCED_ENDPOINTS.md) - Analytics stats, fast search, random title picker, bulk batch import, backups/export, and Plex/Jellyfin scrobble webhook.
+- [**Last Seen & IMDb Lookup API**](./LAST_SEEN_AND_IMDB_API.md) - Lookups for most recently watched titles and IMDb ID searches.
+- [**Unified Library & Utilities API**](./LIBRARY_AND_UTILITIES_API.md) - Unified catalog queries, OMDb proxy, image caching, and DB status.
+- [**Advanced Endpoints**](./ADVANCED_ENDPOINTS.md) - Stats, search, random picker, batch import, export, and scrobble webhook.
 
 ---
 
-## Base URL
+## Base URL & Route Versioning
 
-During local development with Bun:
+During local development:
 ```
 http://localhost:3001
 ```
+
+Canonical versioned routes live under `/api/v1/`:
+- **Archives discovery:** `GET /api/v1/archives`
+- **Watch Archive:** `/api/v1/watch/*` *(all legacy unversioned `/api/*` Watch endpoints remain active as compatibility aliases)*
+- **Games Archive (planned):** `/api/v1/games/*` *(returns HTTP `501` integration payload until enabled)*
+- **Music Archive (planned):** `/api/v1/music/*` *(returns HTTP `501` integration payload until enabled)*
+- **Shared platform:** `/api/v1/auth/*`, `/api/v1/keys/*`, `/api/v1/status`, `/api/v1/images/cache`
 
 ---
 
@@ -54,7 +62,7 @@ Pass your API key using standard HTTP headers:
 
 ## CORS & Cross-Project Access
 
-All `/api/*` endpoints have Cross-Origin Resource Sharing (CORS) enabled by default:
+All `/api/*` and `/api/v1/*` endpoints have Cross-Origin Resource Sharing (CORS) enabled by default:
 - `Access-Control-Allow-Origin: *`
 - `Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS`
 - `Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, Accept, x-api-key`

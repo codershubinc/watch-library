@@ -36,6 +36,7 @@ interface DocViewerProps {
 
 const ICON_MAP: Record<string, React.ReactNode> = {
   overview: <BookOpen className="w-4 h-4" />,
+  architecture: <Layers className="w-4 h-4 text-emerald-400" />,
   'curl-cheatsheet': <Terminal className="w-4 h-4 text-emerald-400" />,
   authentication: <Key className="w-4 h-4 text-amber-400" />,
   movies: <Film className="w-4 h-4 text-blue-400" />,
@@ -99,7 +100,7 @@ export default function DocViewer({ docs, initialSlug }: DocViewerProps) {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition shadow-sm"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Library</span>
+              <span>Back to Archives</span>
             </Link>
             <div className="h-4 w-px bg-slate-800" />
             <div className="flex items-center gap-2">

@@ -1,6 +1,6 @@
 # Authentication & API Keys API
 
-The Watch Library backend enforces security and rate limits on all API endpoints:
+The **Archives** backend enforces security and rate limits on all API endpoints (`/api/*` and `/api/v1/*`):
 1. **Mutating Endpoints (`POST`, `PUT`, `PATCH`, `DELETE`)**: Strictly protected by an API Key or Admin Session Token.
 2. **Read-Only Endpoints (`GET`)**: Publicly accessible with a **30 requests/second** sliding rate limit per IP. Providing an API Key removes all rate limits for unlimited access.
 
@@ -174,7 +174,7 @@ curl -X POST http://localhost:3001/api/auth/login \
 
 ### JavaScript / TypeScript (fetch)
 ```typescript
-const API_URL = 'http://localhost:3001/api/movies';
+const API_URL = 'http://localhost:3001/api/v1/watch/movies';
 const API_KEY = 'wl_live_YOUR_API_KEY';
 
 async function fetchMovies() {
@@ -192,7 +192,7 @@ async function fetchMovies() {
 ```python
 import requests
 
-API_URL = "http://localhost:3001/api/last-seen"
+API_URL = "http://localhost:3001/api/v1/watch/last-seen"
 API_KEY = "wl_live_YOUR_API_KEY"
 
 headers = {
