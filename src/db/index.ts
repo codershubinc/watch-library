@@ -1,5 +1,2 @@
-export * from './client';
-export * from './memoryStore';
-export * from './mediaRepository';
-export * from './apiKeyRepository';
-export * from './authRepository';
+export * from '@/core/db';
+export * from '@/modules/watch/db';

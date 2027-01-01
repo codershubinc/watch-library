@@ -1,6 +1,1 @@
-export interface DbStatus {
-  type: 'mongodb' | 'local';
-  connected: boolean;
-  message: string;
-  databaseName?: string;
-}
+export type { DbStatus } from '@/core/auth/types';
