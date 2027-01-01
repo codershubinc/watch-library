@@ -1,27 +1,40 @@
 import { useState, useEffect, useCallback } from 'react';
+import { SITE_CONFIG } from '@/core/config/site';
+
+const TOKEN_KEY = SITE_CONFIG.adminTokenStorageKey;
+const LEGACY_TOKEN_KEY = SITE_CONFIG.legacyAdminTokenStorageKey;
+
+export function getStoredAdminToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  const current = localStorage.getItem(TOKEN_KEY);
+  if (current) return current;
+  const legacy = localStorage.getItem(LEGACY_TOKEN_KEY);
+  if (legacy) {
+    localStorage.setItem(TOKEN_KEY, legacy);
+    localStorage.removeItem(LEGACY_TOKEN_KEY);
+    return legacy;
+  }
+  return null;
+}
 
 export function useAdminAuth() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [token, setToken] = useState<string | null>(null);
 
-  // Initialize token from localStorage on mount (client-side only)
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('watch_lib_admin_token');
-      if (stored) {
-        setToken(stored);
-      }
+    const stored = getStoredAdminToken();
+    if (stored) {
+      setToken(stored);
     }
   }, []);
 
-  // Verify stored token against backend
   const verifyToken = useCallback(async () => {
     if (!token) {
       setIsAdmin(false);
       return;
     }
     try {
-      const res = await fetch('/api/auth/verify', {
+      const res = await fetch('/api/v1/auth/verify', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
@@ -31,7 +44,8 @@ export function useAdminAuth() {
         } else {
           setIsAdmin(false);
           if (typeof window !== 'undefined') {
-            localStorage.removeItem('watch_lib_admin_token');
+            localStorage.removeItem(TOKEN_KEY);
+            localStorage.removeItem(LEGACY_TOKEN_KEY);
           }
           setToken(null);
         }
@@ -45,10 +59,9 @@ export function useAdminAuth() {
     verifyToken();
   }, [verifyToken]);
 
-  // Auth: Login
   const handleLogin = async (password: string): Promise<boolean> => {
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await fetch('/api/v1/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password }),
@@ -56,7 +69,8 @@ export function useAdminAuth() {
       const data = await res.json();
       if (data.success && data.token) {
         if (typeof window !== 'undefined') {
-          localStorage.setItem('watch_lib_admin_token', data.token);
+          localStorage.setItem(TOKEN_KEY, data.token);
+          localStorage.removeItem(LEGACY_TOKEN_KEY);
         }
         setToken(data.token);
         setIsAdmin(true);
@@ -68,11 +82,10 @@ export function useAdminAuth() {
     }
   };
 
-  // Auth: Logout
   const handleLogout = async () => {
     if (token) {
       try {
-        await fetch('/api/auth/logout', {
+        await fetch('/api/v1/auth/logout', {
           method: 'POST',
           headers: { Authorization: `Bearer ${token}` },
         });
@@ -83,7 +96,8 @@ export function useAdminAuth() {
     setIsAdmin(false);
     setToken(null);
     if (typeof window !== 'undefined') {
-      localStorage.removeItem('watch_lib_admin_token');
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(LEGACY_TOKEN_KEY);
     }
   };
 

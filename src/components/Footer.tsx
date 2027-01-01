@@ -21,7 +21,7 @@ export const Footer: React.FC<FooterProps> = ({
     <footer className="w-full border-t border-slate-800/80 py-6 text-center text-xs text-slate-400">
       <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
         <p>
-          Personal Movies & Series Watch Library • {totalCount} titles cataloged
+          Archives — Watch (Movies & Series) • {totalCount} titles cataloged
         </p>
         <div className="flex items-center gap-3">
           <Link

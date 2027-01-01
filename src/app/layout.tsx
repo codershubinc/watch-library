@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import '@/index.css';
 
 export const metadata: Metadata = {
-  title: 'Watch Library - Personal Movies & Series Catalog',
-  description: 'Personal Movies & Series Watch Library with episode progress tracking and admin management.',
+  title: 'Archives - Personal Watch, Games & Music Catalog',
+  description: 'Modular personal archive hub for movies, TV series, video games, and music.',
 };
 
 export default function RootLayout({

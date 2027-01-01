@@ -1,6 +1,6 @@
 {
-  "name": "Watch Library",
-  "description": "A showcase library for watched movies and series with episode progress tracking and admin management.",
+  "name": "Archives",
+  "description": "Personal catalog hub for Watch (movies & series), Games, and Music archives.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

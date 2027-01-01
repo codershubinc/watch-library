@@ -30,7 +30,7 @@ export function useLibrary(token: string | null) {
     try {
       setIsLoading(true);
       setError(null);
-      const res = await fetch('/api/library?limit=1000');
+      const res = await fetch('/api/v1/watch/library?limit=1000');
       if (!res.ok) throw new Error('Failed to fetch library');
       const data = await res.json();
       if (Array.isArray(data)) {
@@ -51,7 +51,7 @@ export function useLibrary(token: string | null) {
   // Fetch Database status
   const fetchDbStatus = useCallback(async () => {
     try {
-      const res = await fetch('/api/status');
+      const res = await fetch('/api/v1/status');
       if (res.ok) {
         const data = await res.json();
         setDbStatus(data);
@@ -74,7 +74,7 @@ export function useLibrary(token: string | null) {
     if (!token) throw new Error('Admin authentication required');
 
     if (editingItem) {
-      const res = await fetch(`/api/library/${editingItem.id}`, {
+      const res = await fetch(`/api/v1/watch/library/${editingItem.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -87,7 +87,7 @@ export function useLibrary(token: string | null) {
       setItems((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
       return updated;
     } else {
-      const res = await fetch('/api/library', {
+      const res = await fetch('/api/v1/watch/library', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -107,7 +107,7 @@ export function useLibrary(token: string | null) {
     if (!token || !item.progress) return;
     const nextEpisode = item.progress.episode + 1;
     try {
-      const res = await fetch(`/api/library/${item.id}/progress`, {
+      const res = await fetch(`/api/v1/watch/library/${item.id}/progress`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -138,7 +138,7 @@ export function useLibrary(token: string | null) {
     const body: any = { season, episode };
     if (markCompleted) body.status = 'completed';
 
-    const res = await fetch(`/api/library/${itemId}/progress`, {
+    const res = await fetch(`/api/v1/watch/library/${itemId}/progress`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
@@ -160,7 +160,7 @@ export function useLibrary(token: string | null) {
   ): Promise<MediaItem | undefined> => {
     if (!token) return;
     try {
-      const res = await fetch(`/api/library/${item.id}/progress`, {
+      const res = await fetch(`/api/v1/watch/library/${item.id}/progress`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -185,7 +185,7 @@ export function useLibrary(token: string | null) {
     }
 
     try {
-      const res = await fetch(`/api/library/${item.id}`, {
+      const res = await fetch(`/api/v1/watch/library/${item.id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });

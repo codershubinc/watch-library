@@ -17,7 +17,7 @@ export const MongoInfoModal: React.FC<MongoInfoModalProps> = ({
 
   if (!isOpen) return null;
 
-  const exampleUri = 'mongodb+srv://<username>:<password>@cluster0.mongodb.net/watch_library?retryWrites=true&w=majority';
+  const exampleUri = 'mongodb+srv://<username>:<password>@cluster0.mongodb.net/archives?retryWrites=true&w=majority';
 
   const copyUri = () => {
     navigator.clipboard.writeText(exampleUri);

@@ -143,8 +143,8 @@ export const AddEditMediaModal: React.FC<AddEditMediaModalProps> = ({
     setIsFetchingOmdb(true);
     setError(null);
     try {
-      const token = localStorage.getItem('watch_lib_admin_token');
-      const res = await fetch(`/api/omdb?t=${encodeURIComponent(title.trim())}`, {
+      const token = localStorage.getItem('archives_admin_token') || localStorage.getItem('watch_lib_admin_token');
+      const res = await fetch(`/api/v1/watch/omdb?t=${encodeURIComponent(title.trim())}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const data = await res.json();
@@ -167,7 +167,7 @@ export const AddEditMediaModal: React.FC<AddEditMediaModalProps> = ({
         setTotalSeasons(data.totalSeasons);
         try {
           const fetchIdOrTitle = data.imdbID ? data.imdbID : (data.Title || title.trim());
-          const sRes = await fetch(`/api/omdb?t=${encodeURIComponent(fetchIdOrTitle)}&Season=${data.totalSeasons}`, {
+          const sRes = await fetch(`/api/v1/watch/omdb?t=${encodeURIComponent(fetchIdOrTitle)}&Season=${data.totalSeasons}`, {
             headers: { Authorization: `Bearer ${token}` }
           });
           const sData = await sRes.json();
@@ -195,7 +195,7 @@ export const AddEditMediaModal: React.FC<AddEditMediaModalProps> = ({
         <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/40">
           <div>
             <h2 className="text-lg font-bold text-white">
-              {initialData ? 'Edit Media Entry' : 'Add to Watch Library'}
+              {initialData ? 'Edit Media Entry' : 'Add to Watch Archive'}
             </h2>
             <p className="text-xs text-slate-400">
               {initialData ? 'Update your watching record or progress' : 'Catalog a new movie or TV series you are watching'}

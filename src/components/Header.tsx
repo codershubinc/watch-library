@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { Film, Tv, Lock, Unlock, Plus, Database, Eye, ShieldCheck, LogOut, UploadCloud, Key, BookOpen } from 'lucide-react';
+import { Film, Tv, Lock, Plus, Eye, ShieldCheck, LogOut, UploadCloud, Key, BookOpen, Archive } from 'lucide-react';
 import { DbStatus } from '../types';
 
 interface HeaderProps {
@@ -37,13 +37,21 @@ export const Header: React.FC<HeaderProps> = ({
           
           {/* Brand Logo & Title */}
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-400 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950">
+            <Link
+              href="/"
+              title="Back to Archives Hub"
+              className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-400 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950 hover:scale-105 transition-transform"
+            >
               <Film className="w-5 h-5 sm:w-6 sm:h-6" />
-            </div>
+            </Link>
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white flex items-center gap-1.5">
-                  Watch Library
+                  <Link href="/" className="text-slate-400 hover:text-white transition font-semibold">
+                    Archives
+                  </Link>
+                  <span className="text-slate-700">/</span>
+                  <span>Watch</span>
                 </h1>
                 {isAdmin ? (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
@@ -78,8 +86,16 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="text-slate-400">{totalCount} Total Titles</span>
           </div>
 
-          {/* Right Action Controls: DB Status & Admin Authentication */}
+          {/* Right Action Controls: Hub, Docs & Admin Authentication */}
           <div className="flex items-center gap-2">
+            <Link
+              href="/"
+              title="All Archives (Watch, Games, Music)"
+              className="hidden sm:flex items-center gap-1.5 bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 rounded-xl border border-slate-800 transition shadow-sm"
+            >
+              <Archive className="w-3.5 h-3.5 text-slate-400" />
+              <span>Hub</span>
+            </Link>
             <Link
               href="/doc"
               title="API Documentation & cURL Examples"

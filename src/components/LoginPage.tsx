@@ -64,9 +64,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             </div>
             <div>
               <h1 className="text-lg font-bold tracking-tight text-white flex items-center gap-1.5">
-                Watch Library
+                Archives
               </h1>
-              <span className="text-xs text-slate-400 hidden sm:inline">Personal collection manager</span>
+              <span className="text-xs text-slate-400 hidden sm:inline">Unified catalog manager</span>
             </div>
           </button>
 
@@ -75,7 +75,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             className="flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white bg-slate-900/80 hover:bg-slate-800 rounded-xl border border-slate-800 transition"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to Library</span>
+            <span>Back to Archives</span>
           </button>
         </div>
       </header>
@@ -107,7 +107,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   className="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 font-bold text-sm transition shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2"
                 >
                   <Film className="w-4 h-4" />
-                  <span>Return to Library</span>
+                  <span>Return to Archives</span>
                 </button>
 
                 <button
@@ -135,7 +135,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               {loginSuccess && (
                 <div className="p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-800/60 text-emerald-300 text-xs flex items-center gap-2.5 animate-fade-in">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>Authentication successful! Redirecting to library...</span>
+                  <span>Authentication successful! Redirecting...</span>
                 </div>
               )}
 
@@ -205,7 +205,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
       {/* Footer */}
       <footer className="w-full py-5 text-center text-xs text-slate-400 border-t border-slate-800/60">
-        <p>Watch Library • Protected Administration Portal</p>
+        <p>Archives • Protected Administration Portal</p>
       </footer>
     </div>
   );

@@ -49,7 +49,7 @@ export const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, onImp
     if (parsedTitles.length === 0) return;
     setIsImporting(true);
     setProgress({ current: 0, total: parsedTitles.length, successes: 0, failures: 0 });
-    const token = localStorage.getItem('watch_lib_admin_token');
+    const token = localStorage.getItem('archives_admin_token') || localStorage.getItem('watch_lib_admin_token');
 
     let successes = 0;
     let failures = 0;
@@ -60,7 +60,7 @@ export const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, onImp
 
       try {
         // 1. Fetch OMDB
-        const omdbRes = await fetch(`/api/omdb?t=${encodeURIComponent(title)}`, {
+        const omdbRes = await fetch(`/api/v1/watch/omdb?t=${encodeURIComponent(title)}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         const data = await omdbRes.json();
@@ -86,7 +86,7 @@ export const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, onImp
         };
 
         // 2. Post to Library
-        const libRes = await fetch('/api/library', {
+        const libRes = await fetch('/api/v1/watch/library', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

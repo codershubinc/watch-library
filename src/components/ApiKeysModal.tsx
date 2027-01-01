@@ -26,7 +26,7 @@ export const ApiKeysModal: React.FC<ApiKeysModalProps> = ({ isOpen, onClose, tok
     try {
       setIsLoading(true);
       setError(null);
-      const res = await fetch('/api/keys', {
+      const res = await fetch('/api/v1/keys', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to load API keys');
@@ -56,7 +56,7 @@ export const ApiKeysModal: React.FC<ApiKeysModalProps> = ({ isOpen, onClose, tok
     try {
       setIsCreating(true);
       setError(null);
-      const res = await fetch('/api/keys', {
+      const res = await fetch('/api/v1/keys', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -91,7 +91,7 @@ export const ApiKeysModal: React.FC<ApiKeysModalProps> = ({ isOpen, onClose, tok
     }
 
     try {
-      const res = await fetch(`/api/keys/${id}`, {
+      const res = await fetch(`/api/v1/keys/${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -123,7 +123,7 @@ export const ApiKeysModal: React.FC<ApiKeysModalProps> = ({ isOpen, onClose, tok
             </div>
             <div>
               <h2 className="text-lg font-bold text-white">API Keys Dashboard</h2>
-              <p className="text-xs text-slate-400">Manage Bearer tokens to access Watch Library from your other projects</p>
+              <p className="text-xs text-slate-400">Manage Bearer tokens to access Archives from your other projects</p>
             </div>
           </div>
           <button
@@ -293,7 +293,7 @@ export const ApiKeysModal: React.FC<ApiKeysModalProps> = ({ isOpen, onClose, tok
                   <span>cURL Command</span>
                 </div>
                 <pre className="p-3 bg-slate-950 rounded-xl border border-slate-800 text-[11px] font-mono text-slate-300 overflow-x-auto">
-{`curl -X GET "http://localhost:3001/api/movies" \\
+{`curl -X GET "http://localhost:3001/api/v1/watch/movies" \\
   -H "Authorization: Bearer wl_live_YOUR_API_KEY"`}
                 </pre>
               </div>
@@ -305,7 +305,7 @@ export const ApiKeysModal: React.FC<ApiKeysModalProps> = ({ isOpen, onClose, tok
                   <span>JavaScript / TypeScript (Fetch API)</span>
                 </div>
                 <pre className="p-3 bg-slate-950 rounded-xl border border-slate-800 text-[11px] font-mono text-slate-300 overflow-x-auto">
-{`const res = await fetch('http://localhost:3001/api/series', {
+{`const res = await fetch('http://localhost:3001/api/v1/watch/series', {
   headers: {
     'Authorization': 'Bearer wl_live_YOUR_API_KEY',
     'Content-Type': 'application/json'
@@ -328,7 +328,7 @@ console.log('Series list:', data.series);`}
 headers = {
     "Authorization": "Bearer wl_live_YOUR_API_KEY",
 }
-response = requests.get("http://localhost:3001/api/movies", headers=headers)
+response = requests.get("http://localhost:3001/api/v1/watch/movies", headers=headers)
 print(response.json())`}
                 </pre>
               </div>
